@@ -96,38 +96,31 @@ if(WITH_OMPI AND OpenMP_FOUND AND MPI_FOUND)
 
     add_library(App-ompi-static STATIC ${PROJECT_INCLUDE_FILES} ${PROJECT_C_FILES} ${PROJECT_F_FILES})
     add_dependencies(App-ompi-static ${PROJECT_NAME}_build_info)
-    target_include_directories(App-ompi-static PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/atomic>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared_memory>
-    )
-    target_include_directories(App-ompi-static INTERFACE 
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include/fmod-ompi>
-        $<INSTALL_INTERFACE:include/fmod-ompi>)
-    target_compile_definitions(App-ompi-static PUBLIC HAVE_MPI HAVE_OPENMP)
-    target_link_libraries(App-ompi-static PUBLIC MPI::MPI_C MPI::MPI_Fortran OpenMP::OpenMP_C OpenMP::OpenMP_Fortran)
 
     add_library(App-ompi-shared SHARED $<TARGET_OBJECTS:App-ompi-static>)
-    target_include_directories(App-ompi-shared PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/atomic>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared_memory>
-    )
-    target_include_directories(App-ompi-shared INTERFACE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include/fmod-ompi>
-        $<INSTALL_INTERFACE:include/fmod-ompi>)
-    target_compile_definitions(App-ompi-shared PUBLIC HAVE_MPI HAVE_OPENMP)
-    target_link_libraries(App-ompi-shared PUBLIC MPI::MPI_C MPI::MPI_Fortran OpenMP::OpenMP_C OpenMP::OpenMP_Fortran)
+
+    foreach(link_type static shared)
+        target_include_directories(App-ompi-${link_type} PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/atomic>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared_memory>
+        )
+        target_include_directories(App-ompi-${link_type} INTERFACE
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include/fmod-ompi>
+            $<INSTALL_INTERFACE:include/fmod-ompi>)
+
+        target_link_libraries(App-ompi-${link_type} PUBLIC MPI::MPI_C MPI::MPI_Fortran OpenMP::OpenMP_C OpenMP::OpenMP_Fortran)
+        target_compile_definitions(App-ompi-${link_type} PUBLIC HAVE_MPI HAVE_OPENMP HAVE_APP="${PROJECT_VERSION}")
+    endforeach()
 
     set_target_properties(App-ompi-static App-ompi-shared PROPERTIES
         VERSION ${PROJECT_VERSION}
         PUBLIC_HEADER "${PROJECT_INCLUDE_FILES}"
-        INTERFACE_COMPILE_DEFINITIONS HAVE_APP="${PROJECT_VERSION}"
         Fortran_MODULE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/fmod-ompi
         OUTPUT_NAME App-ompi
         POSITION_INDEPENDENT_CODE ON
+        # This isn't a cmake defined property; does it even work?
         INTERFACE_WITH_OMPI ON
     )
     set_property(TARGET App-ompi-static PROPERTY INTERFACE_APP_SHARED OFF)
@@ -175,4 +168,3 @@ if (TARGET App::App-ompi)
         DESTINATION include/fmod-ompi
     )
 endif()
-
