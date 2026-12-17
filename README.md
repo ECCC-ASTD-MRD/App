@@ -170,7 +170,6 @@ int main(int argc, char **argv) {
 ### Dependencies
 
 - CMake 3.21+
-- librmn
 
 ### At CMC
 
