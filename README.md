@@ -6,6 +6,7 @@
 3. [Example output log](#example-output-log)
 4. [Code Example](#code-example)
 5. [Building package](#building-package)
+6. [Documentation](#documentation)
 
 ## Usage
 This packages manages various standard tasks needed by applications like:
@@ -165,35 +166,33 @@ int main(int argc, char **argv) {
 
 
 ## Building package
+
 ### Dependencies
 
 - CMake 3.21+
 
-Note: **cmake_rpn** is included as a submodule.  Please clone with the
-**--recursive** flag or run **git submodule update --init --recursive** in the
-git repo after having cloned.
-
 ### At CMC
 
-Source the right file depending on the architecture you need from the env directory.
-This will load the specified compiler and define the ECCI_DATA_DIR variable for the test datasets
+Load the right environment, depending on the architecture you need.  This
+will load the specified compiler and its parameters, and set the
+`EC_CMAKE_MODULE_PATH` variable for the `cmake_rpn` modules.
 
-- Example for PPP3 and skylake specific architecture:
+- Example for ppp7/sc7 and graniterapids specific architecture:
 
-```bash
-. $ECCI_ENV/latest/ubuntu-18.04-skylake-64/intel-19.0.3.199.sh
+```
+. r.load.dot mrd/rpn/code-tools/latest/env/rhel-9-graniterapids-64@inteloneapi-2025.1.0
 ```
 
-- Example for XC50 on intel-19.0.5
+- Example for generic architecture on ppp7/sc7
 
-```bash
-. $ECCI_ENV/latest/sles-15-skylake-64/intel-19.0.5.281.sh
+```
+. r.load.dot mrd/rpn/code-tools/latest/env/rhel-9-amd64-64@inteloneapi-2025.1.0
 ```
 
-- Example for CMC network and gnu 7.5:
+- Example for GNU on any architecture:
 
-```bash
-. $ECCI_ENV/latest/ubuntu-18.04-amd-64/gnu-7.5.0.sh
+```
+. r.load.dot mrd/rpn/code-tools/latest/env/gnu
 ```
 
 ### Build and install
@@ -207,3 +206,7 @@ make -j 4MP_NUM_THREADS  : Number of openMP threads (for internal purposes)
 make test
 make install
 ```
+## Documentation
+
+  * [Full documentation accessible from the Internet](https://hpfx.collab.science.gc.ca/~sixf000/doc/App/)
+  * [Full documentation accessible at ECCC](https://goc-dx-u3.science.gc.ca/~sixf000/doc/App/)
